@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Cifrado híbrido AES + RSA</title>
+  <!-- Bootstrap CSS -->
+  <link 
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" 
+    rel="stylesheet">
+</head>
+<body class="bg-light">
+
+  <div class="container mt-5">
+    <div class="card shadow">
+      <div class="card-header bg-primary text-white">
+        <h3 class="mb-0"> Cifrado híbrido AES + RSA<br>Elaborado por: Iván Francisco Aldama Huerta - 217895</h3>
+      </div>
+      <div class="card-body">
+        <div class="mb-3">
+          <label for="message" class="form-label">Mensaje en claro</label>
+          <textarea id="message" class="form-control" rows="3" placeholder="Escribe tu mensaje aquí"></textarea>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-success" onclick="encrypt()">Cifrar</button>
+          <button class="btn btn-secondary" onclick="decrypt()">Descifrar</button>
+        </div>
+        <hr>
+        <h5>Resultado:</h5>
+        <pre id="output" class="bg-dark text-white p-3 rounded"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    let encryptedData = {};
+
+    async function encrypt() {
+      const message = document.getElementById("message").value;
+      const res = await fetch("/encrypt", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message })
+      });
+      encryptedData = await res.json();
+      document.getElementById("output").textContent =
+        "Mensaje cifrado:\n" + JSON.stringify(encryptedData, null, 2);
+    }
+
+    async function decrypt() {
+      const res = await fetch("/decrypt", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(encryptedData)
+      });
+      const data = await res.json();
+      document.getElementById("output").textContent =
+        "Mensaje descifrado:\n" + data.decryptedMessage;
+    }
+  </script>
+</body>
+</html>
